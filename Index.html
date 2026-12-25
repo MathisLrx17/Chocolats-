@@ -1,0 +1,2269 @@
+```html
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Mémo Chocolats Famille</title>
+
+    <!-- Balises PWA pour installation propre sur écran d'accueil -->
+    <meta name="theme-color" content="#2B1810">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Mémo Chocolats">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="description" content="Carnet gourmand des chocolats préférés de la famille.">
+
+    <!-- Icône SVG minimaliste intégrée en data-URI (carré de chocolat doré) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%232B1810'/%3E%3Crect x='19' y='19' width='62' height='62' rx='10' fill='none' stroke='%23C4873B' stroke-width='5'/%3E%3Cline x1='50' y1='19' x2='50' y2='81' stroke='%23C4873B' stroke-width='4'/%3E%3Cline x1='19' y1='50' x2='81' y2='50' stroke='%23C4873B' stroke-width='4'/%3E%3Crect x='27' y='27' width='15' height='15' rx='3' fill='%23C4873B' opacity='0.4'/%3E%3Crect x='58' y='58' width='15' height='15' rx='3' fill='%23C4873B' opacity='0.4'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%232B1810'/%3E%3Crect x='34' y='34' width='112' height='112' rx='18' fill='none' stroke='%23C4873B' stroke-width='9'/%3E%3Cline x1='90' y1='34' x2='90' y2='146' stroke='%23C4873B' stroke-width='7'/%3E%3Cline x1='34' y1='90' x2='146' y2='90' stroke='%23C4873B' stroke-width='7'/%3E%3Crect x='48' y='48' width='28' height='28' rx='5' fill='%23C4873B' opacity='0.4'/%3E%3Crect x='104' y='104' width='28' height='28' rx='5' fill='%23C4873B' opacity='0.4'/%3E%3C/svg%3E">
+
+    <!-- Polices Google Fonts non-bloquantes avec fallback élégant hors-ligne -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* =====================================================================
+           DESIGN TOKENS & BASE (100% autonome, zéro dépendance bloquante)
+           ===================================================================== */
+        :root {
+            --bg-cream: #FAF6F0;
+            --bg-card: #FFFDF9;
+            --bg-subtle: #F3ECE2;
+            --border-soft: #E8DDD0;
+            --border-strong: #D6C6B4;
+
+            --cacao-900: #1D0F0A;
+            --cacao-800: #2B1810;
+            --cacao-700: #42271C;
+            --cacao-500: #6E5448;
+
+            --caramel: #C4873B;
+            --caramel-dark: #A36B25;
+            --caramel-soft: #FAF0E2;
+
+            --bordeaux: #8E2430;
+            --bordeaux-dark: #701822;
+            --bordeaux-bg: #FDF2F3;
+            --bordeaux-border: #F1C5CA;
+
+            --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+            --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+            --radius-sm: 10px;
+            --radius-md: 16px;
+            --radius-lg: 22px;
+            --shadow-sm: 0 2px 8px rgba(43, 24, 16, 0.05);
+            --shadow-md: 0 6px 20px rgba(43, 24, 16, 0.09);
+            --shadow-lg: 0 14px 36px rgba(29, 15, 10, 0.22);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            background-color: var(--bg-cream);
+            color: var(--cacao-800);
+            font-family: var(--font-sans);
+            -webkit-font-smoothing: antialiased;
+            -webkit-tap-highlight-color: transparent;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        button, input, textarea {
+            font-family: inherit;
+            color: inherit;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            background: none;
+        }
+
+        .tap {
+            transition: transform 0.13s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+        }
+        .tap:active {
+            transform: scale(0.97);
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-up {
+            animation: fadeUp 0.2s ease-out forwards;
+        }
+
+        /* =====================================================================
+           HEADER & NAVIGATION
+           ===================================================================== */
+        .app-header {
+            background: var(--cacao-800);
+            color: var(--bg-cream);
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            box-shadow: 0 4px 16px rgba(29, 15, 10, 0.18);
+        }
+
+        .header-inner {
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 12px 16px 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            min-width: 0;
+        }
+
+        .brand-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: var(--cacao-700);
+            border: 1px solid rgba(196, 135, 59, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-family: var(--font-serif);
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+            line-height: 1.15;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .brand-sub {
+            font-size: 0.72rem;
+            color: rgba(250, 246, 240, 0.72);
+            margin-top: 2px;
+        }
+
+        .btn-backup {
+            min-height: 44px;
+            padding: 0 12px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(196, 135, 59, 0.35);
+            color: var(--bg-cream);
+            font-size: 0.78rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .btn-backup:hover {
+            background: rgba(255, 255, 255, 0.14);
+        }
+        .btn-backup-label {
+            display: none;
+        }
+        @media (min-width: 420px) {
+            .btn-backup-label { display: inline; }
+        }
+
+        .main-nav {
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 0 16px;
+            display: flex;
+            gap: 8px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .nav-tab {
+            flex: 1;
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: rgba(250, 246, 240, 0.68);
+            border-bottom: 3px solid transparent;
+            transition: color 0.15s ease, border-color 0.15s ease;
+        }
+        .nav-tab.active {
+            color: var(--bg-cream);
+            border-bottom-color: var(--caramel);
+        }
+
+        .nav-badge {
+            background: var(--cacao-700);
+            color: var(--bg-cream);
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+
+        /* =====================================================================
+           MAIN CONTAINER
+           ===================================================================== */
+        .app-main {
+            flex: 1;
+            width: 100%;
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 20px 16px 72px;
+        }
+
+        /* =====================================================================
+           BOUTONS COMMUNS (Tous >= 44px de hauteur)
+           ===================================================================== */
+        .btn {
+            min-height: 44px;
+            padding: 10px 16px;
+            border-radius: 14px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+        .btn-primary {
+            background: var(--cacao-800);
+            color: var(--bg-cream);
+            box-shadow: var(--shadow-sm);
+        }
+        .btn-primary:hover { background: var(--cacao-700); }
+
+        .btn-caramel {
+            background: var(--caramel);
+            color: #FFFFFF;
+            box-shadow: var(--shadow-sm);
+        }
+        .btn-caramel:hover { background: var(--caramel-dark); }
+
+        .btn-outline {
+            background: var(--bg-card);
+            color: var(--cacao-800);
+            border: 1px solid var(--border-strong);
+        }
+        .btn-outline:hover { background: var(--bg-subtle); }
+
+        .btn-danger {
+            background: var(--bordeaux);
+            color: #FFFFFF;
+        }
+        .btn-danger:hover { background: var(--bordeaux-dark); }
+
+        .btn-danger-soft {
+            background: var(--bordeaux-bg);
+            color: var(--bordeaux);
+            border: 1px solid var(--bordeaux-border);
+        }
+        .btn-danger-soft:hover {
+            background: var(--bordeaux);
+            color: #FFFFFF;
+        }
+
+        .btn-full { width: 100%; min-height: 50px; font-size: 0.95rem; }
+
+        /* =====================================================================
+           ÉCRAN D'ACCUEIL VIDE & LISTE DES FICHES
+           ===================================================================== */
+        .empty-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-soft);
+            border-radius: var(--radius-lg);
+            padding: 36px 22px;
+            text-align: center;
+            box-shadow: var(--shadow-sm);
+            margin-top: 8px;
+        }
+
+        .empty-trio {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .empty-title {
+            font-family: var(--font-serif);
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--cacao-800);
+            margin-bottom: 10px;
+        }
+
+        .empty-desc {
+            font-size: 0.92rem;
+            color: var(--cacao-500);
+            line-height: 1.55;
+            max-width: 360px;
+            margin: 0 auto 24px;
+        }
+
+        .suggestions-box {
+            margin-top: 26px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-soft);
+        }
+
+        .suggestions-label {
+            font-size: 0.78rem;
+            color: var(--cacao-500);
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+
+        .suggestions-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .chip-suggest {
+            min-height: 44px;
+            padding: 0 16px;
+            border-radius: 12px;
+            background: var(--bg-cream);
+            border: 1px solid var(--border-strong);
+            color: var(--cacao-800);
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+        .chip-suggest:hover {
+            border-color: var(--caramel);
+            background: var(--caramel-soft);
+        }
+
+        /* Liste des personnes */
+        .section-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .page-title {
+            font-family: var(--font-serif);
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--cacao-800);
+        }
+        .page-sub {
+            font-size: 0.78rem;
+            color: var(--cacao-500);
+            margin-top: 2px;
+        }
+
+        .person-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .person-card-btn {
+            width: 100%;
+            text-align: left;
+            background: var(--bg-card);
+            border: 1px solid var(--border-soft);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            box-shadow: var(--shadow-sm);
+        }
+        .person-card-btn:hover {
+            border-color: var(--caramel);
+        }
+
+        .avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            background: var(--caramel-soft);
+            border: 1px solid rgba(196, 135, 59, 0.35);
+            color: var(--caramel-dark);
+            font-family: var(--font-serif);
+            font-size: 1.25rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .avatar-dark {
+            background: var(--cacao-800);
+            color: #E6B575;
+            border-color: var(--cacao-800);
+        }
+
+        .person-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .person-name {
+            font-family: var(--font-serif);
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--cacao-800);
+        }
+
+        .person-counts {
+            font-size: 0.76rem;
+            color: var(--cacao-500);
+            margin-top: 2px;
+        }
+        .text-bordeaux { color: var(--bordeaux); font-weight: 600; }
+
+        .mini-bases-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .mini-base-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 10px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-soft);
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: var(--cacao-800);
+        }
+
+        /* =====================================================================
+           FICHE INDIVIDUELLE : HIÉRARCHIE 3 CHOCOLATS -> SPÉCIALITÉS -> ÉVITER
+           ===================================================================== */
+        .detail-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .detail-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .mode-banner {
+            padding: 11px 14px;
+            border-radius: 14px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .mode-banner.read {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-soft);
+            color: var(--cacao-700);
+        }
+        .mode-banner.edit {
+            background: var(--caramel-soft);
+            border: 1px solid rgba(196, 135, 59, 0.45);
+            color: var(--cacao-800);
+        }
+
+        .sheet-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-soft);
+            border-radius: var(--radius-lg);
+            padding: 20px 18px 24px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .sheet-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding-bottom: 16px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-soft);
+        }
+
+        .step-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--caramel-dark);
+            background: var(--caramel-soft);
+            padding: 4px 10px;
+            border-radius: 999px;
+            margin-bottom: 8px;
+        }
+
+        .step-title {
+            font-family: var(--font-serif);
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--cacao-800);
+            margin-bottom: 4px;
+        }
+        .step-sub {
+            font-size: 0.8rem;
+            color: var(--cacao-500);
+            margin-bottom: 14px;
+        }
+
+        /* ÉTAPE 1 : 3 GRANDES CARTES VISUELLES CÔTE À CÔTE */
+        .base-trio-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .base-card {
+            position: relative;
+            background: var(--bg-cream);
+            border: 2px solid var(--border-soft);
+            border-radius: 18px;
+            padding: 14px 8px 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            min-height: 138px;
+            justify-content: space-between;
+        }
+
+        .base-card.selectable:hover {
+            border-color: var(--caramel);
+        }
+
+        .base-card.selected {
+            background: #FFFDF9;
+            border-color: var(--cacao-800);
+            box-shadow: 0 6px 16px rgba(43, 24, 16, 0.12);
+        }
+
+        .base-check {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--cacao-800);
+            color: #F3D19C;
+            font-size: 0.75rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .base-svg-wrap {
+            width: 54px;
+            height: 54px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 8px;
+        }
+
+        .base-label {
+            font-weight: 700;
+            font-size: 0.84rem;
+            color: var(--cacao-800);
+            line-height: 1.2;
+        }
+
+        .base-desc {
+            font-size: 0.68rem;
+            color: var(--cacao-500);
+            margin-top: 3px;
+            line-height: 1.2;
+        }
+
+        /* Nuances optionnelles */
+        .nuances-wrap {
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px dashed var(--border-soft);
+        }
+
+        .nuances-label {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--cacao-500);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 8px;
+        }
+
+        .nuances-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .nuance-pill {
+            min-height: 44px;
+            padding: 6px 12px;
+            border-radius: 12px;
+            background: var(--bg-cream);
+            border: 1.5px solid var(--border-soft);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--cacao-800);
+        }
+        .nuance-pill.selected {
+            background: var(--cacao-800);
+            border-color: var(--cacao-800);
+            color: var(--bg-cream);
+        }
+
+        /* CONNECTEUR VISUEL DISCRET */
+        .flow-connector {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 24px 0 20px;
+            color: var(--caramel-dark);
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+        .flow-connector::before,
+        .flow-connector::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border-strong), transparent);
+        }
+
+        /* ÉTAPE 2 : SPÉCIALITÉS EN GRILLE 2 COLONNES */
+        .specialties-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        @media (min-width: 560px) {
+            .specialties-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .spec-card {
+            position: relative;
+            min-height: 68px;
+            padding: 10px 10px 10px 10px;
+            border-radius: 15px;
+            background: var(--bg-cream);
+            border: 1.5px solid var(--border-soft);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-align: left;
+        }
+        .spec-card.selectable:hover {
+            border-color: var(--caramel);
+        }
+        .spec-card.selected {
+            background: #FFFDF9;
+            border-color: var(--cacao-800);
+            box-shadow: 0 4px 12px rgba(43, 24, 16, 0.09);
+        }
+
+        .spec-icon {
+            width: 38px;
+            height: 38px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .spec-name {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--cacao-800);
+            line-height: 1.25;
+            padding-right: 14px;
+        }
+
+        .spec-check {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--cacao-800);
+            color: #F3D19C;
+            font-size: 0.65rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ÉTAPE 3 : À ÉVITER & ALLERGIES (ENCADRÉ BORDEAUX) */
+        .avoid-box {
+            margin-top: 28px;
+            padding: 18px 16px;
+            border-radius: 18px;
+            background: var(--bordeaux-bg);
+            border: 1.5px solid var(--bordeaux-border);
+        }
+
+        .avoid-title {
+            font-family: var(--font-serif);
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--bordeaux);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .avoid-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .avoid-pill {
+            min-height: 44px;
+            padding: 8px 14px;
+            border-radius: 12px;
+            background: #FFFFFF;
+            border: 1.5px solid var(--bordeaux-border);
+            color: var(--bordeaux);
+            font-size: 0.82rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .avoid-pill.selected {
+            background: var(--bordeaux);
+            border-color: var(--bordeaux);
+            color: #FFFFFF;
+        }
+        .avoid-pill-read {
+            padding: 7px 12px;
+            border-radius: 10px;
+            background: #FFFFFF;
+            border: 1px solid var(--bordeaux-border);
+            color: var(--bordeaux);
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* NOTE LIBRE */
+        .note-box {
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-soft);
+        }
+
+        .note-textarea {
+            width: 100%;
+            min-height: 88px;
+            padding: 12px 14px;
+            border-radius: 14px;
+            background: var(--bg-cream);
+            border: 1.5px solid var(--border-strong);
+            font-size: 0.88rem;
+            color: var(--cacao-800);
+            resize: vertical;
+            outline: none;
+        }
+        .note-textarea:focus {
+            border-color: var(--caramel);
+            background: #FFFFFF;
+        }
+
+        .note-read-card {
+            margin-top: 20px;
+            padding: 14px 16px;
+            border-radius: 14px;
+            background: var(--caramel-soft);
+            border: 1px solid rgba(196, 135, 59, 0.35);
+        }
+        .note-read-title {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--caramel-dark);
+            margin-bottom: 5px;
+        }
+        .note-read-text {
+            font-size: 0.88rem;
+            color: var(--cacao-800);
+            line-height: 1.5;
+            white-space: pre-line;
+        }
+
+        /* =====================================================================
+           VUE BOUTIQUE (100% VERROUILLÉE + FILTRES)
+           ===================================================================== */
+        .boutique-banner {
+            background: var(--bg-card);
+            border: 1px solid var(--border-soft);
+            border-radius: var(--radius-md);
+            padding: 14px 16px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 6px;
+            margin-bottom: 14px;
+            scrollbar-width: none;
+        }
+        .filter-bar::-webkit-scrollbar { display: none; }
+
+        .filter-pill {
+            min-height: 44px;
+            padding: 0 16px;
+            border-radius: 12px;
+            background: var(--bg-card);
+            border: 1.5px solid var(--border-soft);
+            color: var(--cacao-700);
+            font-size: 0.84rem;
+            font-weight: 600;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .filter-pill.active-all {
+            background: var(--cacao-800);
+            border-color: var(--cacao-800);
+            color: var(--bg-cream);
+        }
+        .filter-pill.active-one {
+            background: var(--caramel);
+            border-color: var(--caramel);
+            color: #FFFFFF;
+        }
+
+        .boutique-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-soft);
+            border-radius: var(--radius-lg);
+            padding: 18px 16px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .boutique-card-head {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 12px;
+            margin-bottom: 14px;
+            border-bottom: 1px solid var(--border-soft);
+        }
+
+        .boutique-sub-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--cacao-500);
+            margin-bottom: 8px;
+        }
+
+        .boutique-specs-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .boutique-spec-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 11px;
+            border-radius: 12px;
+            background: var(--bg-cream);
+            border: 1px solid var(--border-soft);
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--cacao-800);
+        }
+
+        /* =====================================================================
+           MODALES & TOAST
+           ===================================================================== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: rgba(29, 15, 10, 0.58);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding: 0;
+        }
+        @media (min-width: 520px) {
+            .modal-backdrop {
+                align-items: center;
+                padding: 16px;
+            }
+        }
+        .modal-backdrop.hidden { display: none; }
+
+        .modal-panel {
+            background: var(--bg-card);
+            width: 100%;
+            max-width: 460px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border-radius: 26px 26px 0 0;
+            padding: 24px 20px 28px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border-soft);
+        }
+        @media (min-width: 520px) {
+            .modal-panel { border-radius: 26px; }
+        }
+
+        .modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+        }
+        .modal-title {
+            font-family: var(--font-serif);
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--cacao-800);
+        }
+        .btn-close {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--cacao-500);
+            font-size: 1.25rem;
+        }
+        .btn-close:hover { background: var(--bg-subtle); }
+
+        .text-input {
+            width: 100%;
+            min-height: 48px;
+            padding: 12px 14px;
+            border-radius: 14px;
+            background: var(--bg-cream);
+            border: 1.5px solid var(--border-strong);
+            font-size: 1rem;
+            color: var(--cacao-800);
+            outline: none;
+        }
+        .text-input:focus {
+            border-color: var(--caramel);
+            background: #FFFFFF;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+            margin-top: 22px;
+        }
+        .modal-footer .btn { flex: 1; }
+
+        .backup-block {
+            background: var(--bg-cream);
+            border: 1px solid var(--border-soft);
+            border-radius: 16px;
+            padding: 14px;
+            margin-bottom: 14px;
+        }
+        .backup-block h3 {
+            font-size: 0.88rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        .backup-block p {
+            font-size: 0.76rem;
+            color: var(--cacao-500);
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translate(-50%, 16px);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 60;
+            background: var(--cacao-900);
+            color: var(--bg-cream);
+            border: 1px solid rgba(196, 135, 59, 0.45);
+            padding: 12px 20px;
+            border-radius: 999px;
+            font-size: 0.86rem;
+            font-weight: 600;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            max-width: 92vw;
+            white-space: nowrap;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <!-- EN-TÊTE FIXE -->
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="brand">
+                <div class="brand-logo" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 100 100" fill="none">
+                        <rect x="14" y="14" width="72" height="72" rx="12" stroke="#C4873B" stroke-width="7"/>
+                        <line x1="50" y1="14" x2="50" y2="86" stroke="#C4873B" stroke-width="5.5"/>
+                        <line x1="14" y1="50" x2="86" y2="50" stroke="#C4873B" stroke-width="5.5"/>
+                        <rect x="24" y="24" width="16" height="16" rx="3" fill="#C4873B" opacity="0.45"/>
+                        <rect x="60" y="60" width="16" height="16" rx="3" fill="#C4873B" opacity="0.45"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="brand-title">Mémo Chocolats</h1>
+                    <p class="brand-sub">Carnet gourmand de la famille</p>
+                </div>
+            </div>
+
+            <button type="button" class="btn-backup tap" onclick="openBackupModal()" aria-label="Sauvegarde">
+                <svg width="16" height="16" fill="none" stroke="#E6B575" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0-12l-4 4m4-4l4 4"/>
+                </svg>
+                <span class="btn-backup-label">Sauvegarde</span>
+            </button>
+        </div>
+
+        <nav class="main-nav" aria-label="Navigation">
+            <button id="nav-fiches" type="button" class="nav-tab active" onclick="switchTab('fiches')">
+                <span>Fiches Famille</span>
+                <span id="nav-count" class="nav-badge">0</span>
+            </button>
+            <button id="nav-boutique" type="button" class="nav-tab" onclick="switchTab('boutique')">
+                <span>🛍️ Vue Boutique</span>
+            </button>
+        </nav>
+    </header>
+
+    <!-- CONTENU PRINCIPAL -->
+    <main class="app-main">
+        <div id="app-root"></div>
+    </main>
+
+    <!-- MODALE 1 : AJOUTER / RENOMMER UNE PERSONNE -->
+    <div id="person-modal" class="modal-backdrop hidden">
+        <div class="modal-panel fade-up">
+            <div class="modal-head">
+                <h2 id="person-modal-title" class="modal-title">Ajouter un proche</h2>
+                <button type="button" class="btn-close" onclick="closePersonModal()" aria-label="Fermer">✕</button>
+            </div>
+            <form onsubmit="handleSavePerson(event)">
+                <label for="person-name-input" style="display:block;font-size:0.84rem;font-weight:600;margin-bottom:8px;color:var(--cacao-700);">
+                    Prénom ou lien familial
+                </label>
+                <input
+                    type="text"
+                    id="person-name-input"
+                    class="text-input"
+                    required
+                    maxlength="32"
+                    autocomplete="off"
+                    placeholder="Ex: Maman, Papi, Tante Claire..."
+                >
+                <div id="modal-suggestions" style="margin-top:16px;">
+                    <p class="suggestions-label">Suggestions rapides :</p>
+                    <div class="suggestions-row" style="justify-content:flex-start;">
+                        <button type="button" class="chip-suggest tap" onclick="fillName('Maman')">Maman</button>
+                        <button type="button" class="chip-suggest tap" onclick="fillName('Papa')">Papa</button>
+                        <button type="button" class="chip-suggest tap" onclick="fillName('Papi')">Papi</button>
+                        <button type="button" class="chip-suggest tap" onclick="fillName('Mamie')">Mamie</button>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline tap" onclick="closePersonModal()">Annuler</button>
+                    <button type="submit" id="person-modal-submit" class="btn btn-primary tap">Créer la fiche</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODALE 2 : CONFIRMATION PERSONNALISÉE -->
+    <div id="confirm-modal" class="modal-backdrop hidden">
+        <div class="modal-panel fade-up" style="max-width:380px;">
+            <div class="modal-head" style="margin-bottom:10px;">
+                <h2 id="confirm-title" class="modal-title">Confirmer</h2>
+                <button type="button" class="btn-close" onclick="closeConfirmModal()" aria-label="Fermer">✕</button>
+            </div>
+            <p id="confirm-msg" style="font-size:0.9rem;color:var(--cacao-500);line-height:1.5;"></p>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline tap" onclick="closeConfirmModal()">Annuler</button>
+                <button type="button" id="confirm-btn" class="btn btn-danger tap" onclick="runConfirmAction()">Confirmer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALE 3 : SAUVEGARDE & RESTAURATION JSON -->
+    <div id="backup-modal" class="modal-backdrop hidden">
+        <div class="modal-panel fade-up">
+            <div class="modal-head">
+                <div>
+                    <h2 class="modal-title">Sauvegarde</h2>
+                    <p style="font-size:0.76rem;color:var(--cacao-500);margin-top:2px;">Exportez ou transférez vos fiches sur un autre appareil</p>
+                </div>
+                <button type="button" class="btn-close" onclick="closeBackupModal()" aria-label="Fermer">✕</button>
+            </div>
+
+            <div class="backup-block">
+                <h3>💾 1. Exporter mes fiches</h3>
+                <p>Téléchargez un fichier .json ou copiez le code de sauvegarde dans vos Notes.</p>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-primary tap" style="flex:1;" onclick="downloadJson()">Télécharger .json</button>
+                    <button type="button" class="btn btn-outline tap" style="flex:1;" onclick="copyJson()">Copier le code</button>
+                </div>
+            </div>
+
+            <div class="backup-block">
+                <h3>📂 2. Restaurer une sauvegarde</h3>
+                <p>Choisissez un fichier .json ou collez votre code ci-dessous.</p>
+                <label class="btn btn-outline tap" style="width:100%;border-style:dashed;border-color:var(--caramel);color:var(--caramel-dark);margin-bottom:10px;cursor:pointer;">
+                    <span>Choisir un fichier .json</span>
+                    <input type="file" id="json-file-input" accept=".json,application/json" class="hidden" onchange="importJsonFile(event)">
+                </label>
+                <textarea id="json-paste-input" class="note-textarea" style="min-height:70px;font-family:monospace;font-size:0.75rem;margin-bottom:10px;" placeholder="Ou collez le code JSON ici..."></textarea>
+                <button type="button" class="btn btn-caramel tap" style="width:100%;" onclick="importJsonPaste()">Restaurer depuis le code collé</button>
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;padding-top:12px;border-top:1px solid var(--border-soft);">
+                <span style="font-size:0.78rem;color:var(--cacao-500);">Effacer toutes les fiches</span>
+                <button type="button" class="btn btn-danger-soft tap" style="min-height:40px;padding:6px 14px;font-size:0.78rem;" onclick="requestResetAll()">Réinitialiser</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="toast" role="status" aria-live="polite">
+        <span id="toast-icon">✓</span>
+        <span id="toast-text">Enregistré</span>
+    </div>
+
+    <script>
+        // =====================================================================
+        // 1. BIBLIOTHÈQUE D'APERÇUS VISUELS SVG (3 CHOCOLATS + 15 SPÉCIALITÉS)
+        // =====================================================================
+        const SVG = {
+            // --- LES 3 CHOCOLATS FONDAMENTAUX (Carrés brillants) ---
+            'Chocolat Noir': `
+                <svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true">
+                    <rect x="6" y="8" width="52" height="50" rx="9" fill="#1A0C06"/>
+                    <rect x="6" y="6" width="52" height="48" rx="9" fill="#2C160C" stroke="#4D2919" stroke-width="1.5"/>
+                    <rect x="13" y="13" width="38" height="34" rx="5" fill="#3A1E11" stroke="#221008" stroke-width="1.2"/>
+                    <path d="M16 17 L30 17 L16 31 Z" fill="#FFFFFF" opacity="0.14"/>
+                    <line x1="15" y1="43" x2="49" y2="43" stroke="#180B05" stroke-width="1.5" opacity="0.7"/>
+                </svg>`,
+            'Chocolat au Lait': `
+                <svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true">
+                    <rect x="6" y="8" width="52" height="50" rx="9" fill="#5A3217"/>
+                    <rect x="6" y="6" width="52" height="48" rx="9" fill="#7B4724" stroke="#9B6037" stroke-width="1.5"/>
+                    <rect x="13" y="13" width="38" height="34" rx="5" fill="#8C532C" stroke="#62371A" stroke-width="1.2"/>
+                    <path d="M16 17 L32 17 L16 33 Z" fill="#FFFFFF" opacity="0.18"/>
+                </svg>`,
+            'Chocolat Blanc': `
+                <svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true">
+                    <rect x="6" y="8" width="52" height="50" rx="9" fill="#D9C39E"/>
+                    <rect x="6" y="6" width="52" height="48" rx="9" fill="#F3E5C8" stroke="#C4873B" stroke-width="1.6"/>
+                    <rect x="13" y="13" width="38" height="34" rx="5" fill="#FAF1DE" stroke="#DFC89F" stroke-width="1.2"/>
+                    <path d="M16 17 L32 17 L16 33 Z" fill="#FFFFFF" opacity="0.65"/>
+                </svg>`,
+            // --- NUANCES OPTIONNELLES ---
+            'Noir intense (70%+)': `
+                <svg viewBox="0 0 36 36" width="22" height="22" aria-hidden="true">
+                    <rect x="3" y="3" width="30" height="30" rx="6" fill="#1B0D07" stroke="#5E3A28" stroke-width="1.5"/>
+                    <text x="18" y="22" text-anchor="middle" fill="#E6B575" font-size="11" font-weight="700" font-family="sans-serif">70%</text>
+                </svg>`,
+            'Chocolat Blond (Dulcey)': `
+                <svg viewBox="0 0 36 36" width="22" height="22" aria-hidden="true">
+                    <rect x="3" y="3" width="30" height="30" rx="6" fill="#D9A86C" stroke="#B68042" stroke-width="1.5"/>
+                    <rect x="8" y="8" width="20" height="20" rx="3" fill="#E5B980"/>
+                    <path d="M9 10 L18 10 L9 19 Z" fill="#FFF" opacity="0.35"/>
+                </svg>`,
+
+            // --- LES 15 SPÉCIALITÉS & CŒURS (Bonbons en coupe) ---
+            'Praliné lisse': `
+                <svg viewBox="0 0 44 44" width="100%" height="100%" aria-hidden="true">
+                    <rect x="4" y="7" width="36" height="30" rx="10" fill="#5A3319"/>
+                    <rect x="9" y="12" width="26" height="20" rx="6" fill="#C98948"/>
+                    <path d="M12 16 Q22 13 32 16" stroke="#E8B982" stroke-width="2" fill="none" stroke-linecap="round"/>
+                </svg>`,
+            'Praliné feuilleté / croustillant': `
+                <svg viewBox="0 0 44 44" width="100%" height="100%" aria-hidden="true">
+                    <rect x="4" y="7" width="36" height="30" rx="10" fill="#5A3319"/>
+                    <rect x="9" y="12" width="26" height="20" rx="6" fill="#C48341"/>
+                    <polygon points="14,22 18,17 20,23" fill="#F6D48B"/>
+                    <polygon points="24,18 29,16 27,22" fill="#F6D48B"/>
+                    <polygon points="19,27 25,24 23,29" fill="#FBE3A8"/>
+                    <circle cx="30" cy="26" r="1.8" fill="#F6D48B"/>
+                </svg>`,
+            'Ganache nature': `
+                <svg viewBox="0 0 44 44" width="100%" height="100%" aria-hidden="true">
+                    <rect x="5" y="7" width="34" height="30" rx="8" fill="#2A140B"/>
+                    <rect x="10" y="12" width="24" height="20" rx="5" fill="#4A2515"/>
+                    <path d="M13 16 Q22 20 31 16" stroke="#6B3A24" stroke-width="2" fill="none" stroke-linecap="round"/>
+                </svg>`,
+            'Ganache fruitée': `
+                <svg viewBox="0 0 44 44" width="100%" height="100%" aria-hidden="true">
+                    <rect x="5" y="7" width="34" height="30" rx="9" fill="#32180D"/>
+                    <rect x="10" y="12" width="24" height="20" rx="6" fill="#C93B5B"/>
+                    <path d="M14 17 Q22 14 30 17" stroke="#F48AA1" stroke-width="2" fill="none" stroke-linecap="round"/>
+                </svg>`,
+            'Caramel coulant': `
+                <svg viewBox="0 0 44 44" width="100%" height="100%" aria-hidden="true">
+                    <path d="M6 28 C6 12, 13 7, 22 7 C31 7, 38 12, 38 28 C38 34, 34 37, 22 37 C10 37, 6 34, 6 28 Z" fill="#5A3319"/>
+                    <path d="M11 27 C11 16, 16 12, 22 12 C28 12, 33 16, 33 27 C33 31, 29 33, 22 33 C15 33, 11 31, 11 27 Z" fill="#E08E2B"/>
+                    <path d="M22 20 C25 24, 25 29, 22 31 C19 29, 19 24, 22 20 Z" fill="#F9C96B" opacity="0.75"/>
+                </svg>`,
+            'Caramel beurre salé': `
+                <svg viewBox="0 0 44 44" width="100%" height="100%" aria-hidden="true">
+                    <rect x="5" y="7" width="34" height="30" rx="9" fill="#63381B"/>
+                    <rect x="10" y="12" width="24" height="20" rx="6" fill="#D98324"/>
+                    <rect x="15" y="17" width="3.5" height="3.5" rx="0.8" fill="#FFFDF9" transform="rotate(15 16 18)"/>
+                    <rect x="24" y="21" width="3.5" height="3.5" rx="0.8" fill="#FFFDF9" transform="rotate(-12 25 22)"/>
+                    <rect x="19" y="25" width="3" height="3" rx="0.7" fill="#FFFDF9"/>
+                </svg>`,
+            'Gianduja': `
+                <svg viewBox="0 0 44 44" width="100%" height="100%" aria-hidden="true">
+                    <polygon points="8,32 14,12 36,12 30,32" fill="#8D5A36"/>
+                    <polygon points="8,32 14,12 25,12 19,32" fill="#B57B4C"/>
+                    <line x1="11" y1="22" x2="33" y2="22" stroke="#5A341A" stroke-width="1.5" opacity="0.4"/>
+                </svg>`,
+            'Pâte d\'amande': `
+                <svg viewBox="0 0 44 44" width="100%" height="100%" aria-hidden="true">
+                    <rect x="5" y="8" width="34" height="28" rx="7" fill="#3B1E11"/>
+                    <rect x="10" y="13" width="24" height="18" rx="4" fill="#EFE4C2"/>
+                    <rect x="10" y="22" width="24" height="9" rx="3" fill="#B9CE8A"/>
+                </svg>`,
+            'Rocher / Fruits secs': `
+                <svg viewBox="0 0 44 44" width="100%" height="100%" aria-hidden="true">
+                    <path d="M6 32 C6 15, 13 9, 22 9 C31 9, 38 15, 38 32 Z" fill="#6B3C1E"/>
+                    <circle cx="15" cy="20" r="2.6" fill="#E3B982"/>
+                    <circle cx="24" cy="15" r="2.4" fill="#D5A368"/>
+                    <circle cx="29" cy="24" r="2.7" fill="#E3B982"/>
+                    <circle cx="20" cy="27" r="2.5" fill="#C99254"/>
+                    <circle cx="12" cy="28" r="2" fill="#D5A368"/>
+                </svg>`,
+            'Orange confite / Orangette': `
+                <svg viewBox="0 0 44 44" width="100%" height="100%" aria-hidden="true">
+                    <rect x="14" y="5" width="16" height="34" rx="6" fill="#F08A24" transform="rotate(24 22 22)"/>
+                    <path d="M13 20 L31 20 L29 38 C28 40 16 40 15 38 Z" fill="#2A140B" transform="rotate(24 22 22)"/>
+                </svg>`,
+            'Truffe': `
+                <svg viewBox="0 0 44 44" width="100%" height="100%" aria-hidden="true">
+                    <circle cx="22" cy="22" r="15" fill="#3D2013"/>
+                    <circle cx="16" cy="17" r="1.4" fill="#6E4431"/>
+                    <circle cx="25" cy="14" r="1.6" fill="#241008"/>
+                    <circle cx="29" cy="23" r="1.5" fill="#6E4431"/>
+                    <circle cx="19" cy="27" r="1.7" fill="#241008"/>
+                    <circle cx="24" cy="29" r="1.2" fill="#6E4431"/>
+                    <circle cx="14" cy="24" r="1.2" fill="#241008"/>
+                </svg>`,
+            'Liqueur / Alcool': `
+                <svg viewBox="0 0 44 44" width="100%" height="100%" aria-hidden="true">
+                    <circle cx="22" cy="23" r="15" fill="#2D150B"/>
+                    <circle cx="22" cy="23" r="10" fill="#9E1B32"/>
+                    <circle cx="19" cy="19" r="2.5" fill="#F0758B" opacity="0.7"/>
+                </svg>`,
+            'Café / Moka': `
+                <svg viewBox="0 0 44 44" width="100%" height="100%" aria-hidden="true">
+                    <rect x="6" y="8" width="32" height="28" rx="9" fill="#59321A"/>
+                    <ellipse cx="22" cy="22" rx="8" ry="11" fill="#33190B" transform="rotate(20 22 22)"/>
+                    <path d="M22 12 Q19 22 22 32" stroke="#8C593A" stroke-width="1.6" fill="none" transform="rotate(20 22 22)"/>
+                </svg>`,
+            'Pistache': `
+                <svg viewBox="0 0 44 44" width="100%" height="100%" aria-hidden="true">
+                    <rect x="5" y="7" width="34" height="30" rx="9" fill="#3B1E11"/>
+                    <rect x="10" y="12" width="24" height="20" rx="6" fill="#8FB85C"/>
+                    <ellipse cx="22" cy="22" rx="5" ry="3.2" fill="#C4DF9B" transform="rotate(-18 22 22)"/>
+                </svg>`,
+            'Nougatine': `
+                <svg viewBox="0 0 44 44" width="100%" height="100%" aria-hidden="true">
+                    <rect x="6" y="8" width="32" height="28" rx="6" fill="#C67E26" stroke="#8F5312" stroke-width="1.5"/>
+                    <circle cx="15" cy="17" r="2.3" fill="#F7DC9C"/>
+                    <circle cx="27" cy="16" r="2" fill="#F7DC9C"/>
+                    <circle cx="22" cy="25" r="2.5" fill="#F7DC9C"/>
+                    <circle cx="30" cy="27" r="1.8" fill="#F7DC9C"/>
+                </svg>`
+        };
+
+        // =====================================================================
+        // 2. STRUCTURE DES CATÉGORIES
+        // =====================================================================
+        const BASE_CHOCOLATES = [
+            { id: 'Chocolat Noir', short: 'Noir', desc: 'Intense & cacaoté' },
+            { id: 'Chocolat au Lait', short: 'Au Lait', desc: 'Doux & fondant' },
+            { id: 'Chocolat Blanc', short: 'Blanc', desc: 'Sucré & vanillé' }
+        ];
+
+        const NUANCE_CHOCOLATES = [
+            { id: 'Noir intense (70%+)', label: 'Noir intense (70%+)' },
+            { id: 'Chocolat Blond (Dulcey)', label: 'Blond (Dulcey / Caramel)' }
+        ];
+
+        const SPECIALTIES = [
+            'Praliné lisse',
+            'Praliné feuilleté / croustillant',
+            'Ganache nature',
+            'Ganache fruitée',
+            'Caramel coulant',
+            'Caramel beurre salé',
+            'Gianduja',
+            'Pâte d\'amande',
+            'Rocher / Fruits secs',
+            'Orange confite / Orangette',
+            'Truffe',
+            'Liqueur / Alcool',
+            'Café / Moka',
+            'Pistache',
+            'Nougatine'
+        ];
+
+        const AVOID_OPTIONS = [
+            'Alcool / Liqueur',
+            'Pâte d\'amande',
+            'Chocolat blanc',
+            'Noir trop amer',
+            'Fruits secs / Noix',
+            'Arachides',
+            'Café',
+            'Fruits confits / Orange',
+            'Menthe',
+            'Lactose / Lait',
+            'Gluten'
+        ];
+
+        const STORAGE_KEY = 'memo_chocolats_famille_v4';
+
+        // =====================================================================
+        // 3. ÉTAT GLOBAL
+        // =====================================================================
+        let state = {
+            people: [],
+            tab: 'fiches',            // 'fiches' | 'boutique'
+            selectedPersonId: null,
+            isEditing: false,         // false = lecture seule (anti-clic)
+            shopFilterIds: [],        // [] = Tous
+            renamingId: null,
+            pendingConfirm: null
+        };
+
+        // =====================================================================
+        // 4. PERSISTANCE LOCALSTORAGE
+        // =====================================================================
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) state.people = parsed;
+                }
+            } catch (e) {
+                state.people = [];
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state.people));
+            } catch (e) {
+                showToast('Sauvegarde locale impossible', '⚠️');
+            }
+        }
+
+        // =====================================================================
+        // 5. RENDU GLOBAL
+        // =====================================================================
+        function render() {
+            document.getElementById('nav-count').textContent = state.people.length;
+            document.getElementById('nav-fiches').classList.toggle('active', state.tab === 'fiches');
+            document.getElementById('nav-boutique').classList.toggle('active', state.tab === 'boutique');
+
+            const root = document.getElementById('app-root');
+            if (state.tab === 'boutique') {
+                root.innerHTML = renderBoutiqueView();
+            } else if (state.selectedPersonId) {
+                const person = state.people.find(p => p.id === state.selectedPersonId);
+                if (!person) {
+                    state.selectedPersonId = null;
+                    state.isEditing = false;
+                    root.innerHTML = renderFichesList();
+                } else {
+                    root.innerHTML = renderPersonDetail(person);
+                }
+            } else {
+                root.innerHTML = renderFichesList();
+            }
+        }
+
+        function switchTab(tab) {
+            state.tab = tab;
+            if (tab === 'boutique') {
+                state.isEditing = false;
+                state.shopFilterIds = state.shopFilterIds.filter(id => state.people.some(p => p.id === id));
+            }
+            render();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // =====================================================================
+        // 6. VUE LISTE DES FICHES / ACCUEIL VIDE
+        // =====================================================================
+        function renderFichesList() {
+            if (state.people.length === 0) {
+                return `
+                    <div class="empty-card fade-up">
+                        <div class="empty-trio" aria-hidden="true">
+                            <div style="width:48px;height:48px;">${SVG['Chocolat Noir']}</div>
+                            <div style="width:48px;height:48px;">${SVG['Chocolat au Lait']}</div>
+                            <div style="width:48px;height:48px;">${SVG['Chocolat Blanc']}</div>
+                        </div>
+                        <h2 class="empty-title">Votre carnet est prêt</h2>
+                        <p class="empty-desc">
+                            Ajoutez vos proches un par un, choisissez d'abord leurs chocolats de base puis leurs spécialités favorites.
+                        </p>
+                        <button type="button" class="btn btn-primary tap" style="min-height:52px;padding:0 26px;font-size:0.95rem;" onclick="openPersonModal()">
+                            <span>＋ Ajouter un proche</span>
+                        </button>
+                        <div class="suggestions-box">
+                            <p class="suggestions-label">Ou commencez rapidement avec :</p>
+                            <div class="suggestions-row">
+                                ${['Maman', 'Papa', 'Papi', 'Mamie'].map(n => `
+                                    <button type="button" class="chip-suggest tap" onclick="openPersonModalWithPrefill('${n}')">+ ${n}</button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            const cards = state.people.map(person => {
+                const bases = person.bases || [];
+                const specsCount = (person.specialties || []).length;
+                const avoidCount = (person.avoid || []).length;
+
+                const basePills = bases.length > 0
+                    ? bases.map(b => `
+                        <span class="mini-base-pill">
+                            <span style="width:18px;height:18px;display:inline-flex;">${SVG[b] || ''}</span>
+                            <span>${escapeHtml(shortBaseName(b))}</span>
+                        </span>
+                    `).join('')
+                    : `<span style="font-size:0.76rem;color:var(--cacao-500);font-style:italic;">Aucun chocolat de base choisi</span>`;
+
+                return `
+                    <button type="button" class="person-card-btn tap" onclick="openPerson('${person.id}', false)">
+                        <div style="min-width:0;flex:1;">
+                            <div class="person-meta">
+                                <div class="avatar">${escapeHtml(person.name.charAt(0).toUpperCase())}</div>
+                                <div style="min-width:0;">
+                                    <div class="person-name">${escapeHtml(person.name)}</div>
+                                    <div class="person-counts">
+                                        ${specsCount} spécialité${specsCount > 1 ? 's' : ''}${avoidCount > 0 ? ` · <span class="text-bordeaux">${avoidCount} à éviter</span>` : ''}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mini-bases-row">${basePills}</div>
+                        </div>
+                        <span style="color:var(--cacao-500);font-size:1.2rem;padding-left:6px;">›</span>
+                    </button>
+                `;
+            }).join('');
+
+            return `
+                <div class="fade-up">
+                    <div class="section-header-row">
+                        <div>
+                            <h2 class="page-title">Fiches Famille</h2>
+                            <p class="page-sub">Touchez une fiche pour la consulter</p>
+                        </div>
+                        <button type="button" class="btn btn-primary tap" onclick="openPersonModal()">
+                            <span>＋ Ajouter</span>
+                        </button>
+                    </div>
+                    <div class="person-list">${cards}</div>
+                </div>
+            `;
+        }
+
+        // =====================================================================
+        // 7. VUE FICHE INDIVIDUELLE (LECTURE SEULE PAR DÉFAUT / ÉDITION)
+        // =====================================================================
+        function renderPersonDetail(person) {
+            const isEdit = state.isEditing;
+            const bases = person.bases || [];
+            const nuances = person.nuances || [];
+            const specs = person.specialties || [];
+            const avoids = person.avoid || [];
+
+            // Barre du haut
+            const topBar = `
+                <div class="detail-topbar">
+                    <button type="button" class="btn btn-outline tap" onclick="closePerson()">
+                        <span>← Retour</span>
+                    </button>
+                    <div class="detail-actions">
+                        ${!isEdit ? `
+                            <button type="button" class="btn btn-outline tap" onclick="copyOnePerson('${person.id}')">📋 Copier</button>
+                            <button type="button" class="btn btn-primary tap" onclick="setEditMode(true)">✏️ Modifier</button>
+                        ` : `
+                            <button type="button" class="btn btn-caramel tap" onclick="setEditMode(false)">✓ Terminer</button>
+                        `}
+                    </div>
+                </div>
+            `;
+
+            const banner = isEdit
+                ? `<div class="mode-banner edit"><span>✏️</span><span>Mode édition — sélectionnez les chocolats puis appuyez sur <strong>Enregistrer & Verrouiller</strong>.</span></div>`
+                : `<div class="mode-banner read"><span>🔒</span><span>Fiche verrouillée en lecture seule (aucun clic accidentel possible).</span></div>`;
+
+            // En-tête identité
+            const sheetHeader = `
+                <div class="sheet-header">
+                    <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+                        <div class="avatar avatar-dark">${escapeHtml(person.name.charAt(0).toUpperCase())}</div>
+                        <div style="min-width:0;">
+                            <h2 class="page-title" style="font-size:1.45rem;">${escapeHtml(person.name)}</h2>
+                            <p class="page-sub">${bases.length + nuances.length + specs.length} choix · ${avoids.length} à éviter</p>
+                        </div>
+                    </div>
+                    ${isEdit ? `
+                        <div style="display:flex;gap:6px;flex-shrink:0;">
+                            <button type="button" class="btn btn-outline tap" style="padding:0 12px;" onclick="openPersonModal('${person.id}')" title="Renommer">✏️</button>
+                            <button type="button" class="btn btn-danger-soft tap" style="padding:0 12px;" onclick="requestDeletePerson('${person.id}')" title="Supprimer">🗑️</button>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+
+            // ÉTAPE 1 : LES 3 CHOCOLATS FONDAMENTAUX
+            const baseCardsHtml = BASE_CHOCOLATES.map(choco => {
+                const active = bases.includes(choco.id);
+                if (!isEdit && !active) {
+                    return `
+                        <div class="base-card" style="opacity:0.35;filter:grayscale(0.4);">
+                            <div class="base-svg-wrap">${SVG[choco.id]}</div>
+                            <div>
+                                <div class="base-label">${escapeHtml(choco.short)}</div>
+                                <div class="base-desc">${escapeHtml(choco.desc)}</div>
+                            </div>
+                        </div>
+                    `;
+                }
+                const tag = isEdit ? 'button' : 'div';
+                const attrs = isEdit ? `type="button" onclick="toggleItem('${person.id}', 'bases', '${escapeAttr(choco.id)}')"` : '';
+                return `
+                    <${tag} ${attrs} class="base-card ${isEdit ? 'selectable tap' : ''} ${active ? 'selected' : ''}">
+                        ${active ? '<span class="base-check">✓</span>' : ''}
+                        <div class="base-svg-wrap">${SVG[choco.id]}</div>
+                        <div>
+                            <div class="base-label">${escapeHtml(choco.short)}</div>
+                            <div class="base-desc">${escapeHtml(choco.desc)}</div>
+                        </div>
+                    </${tag}>
+                `;
+            }).join('');
+
+            // Nuances optionnelles
+            const visibleNuances = isEdit ? NUANCE_CHOCOLATES : NUANCE_CHOCOLATES.filter(n => nuances.includes(n.id));
+            const nuancesHtml = visibleNuances.length > 0 ? `
+                <div class="nuances-wrap">
+                    <div class="nuances-label">Nuances optionnelles</div>
+                    <div class="nuances-row">
+                        ${visibleNuances.map(n => {
+                            const active = nuances.includes(n.id);
+                            const tag = isEdit ? 'button' : 'span';
+                            const attrs = isEdit ? `type="button" onclick="toggleItem('${person.id}', 'nuances', '${escapeAttr(n.id)}')"` : '';
+                            return `
+                                <${tag} ${attrs} class="nuance-pill ${isEdit ? 'tap' : ''} ${active ? 'selected' : ''}">
+                                    ${SVG[n.id]}
+                                    <span>${escapeHtml(n.label)}</span>
+                                    ${active ? '<span>✓</span>' : ''}
+                                </${tag}>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            ` : '';
+
+            // ÉTAPE 2 : LES SPÉCIALITÉS & CŒURS
+            const visibleSpecs = isEdit ? SPECIALTIES : SPECIALTIES.filter(s => specs.includes(s));
+            const specsHtml = visibleSpecs.length > 0
+                ? `<div class="specialties-grid">
+                    ${visibleSpecs.map(spec => {
+                        const active = specs.includes(spec);
+                        const tag = isEdit ? 'button' : 'div';
+                        const attrs = isEdit ? `type="button" onclick="toggleItem('${person.id}', 'specialties', '${escapeAttr(spec)}')"` : '';
+                        return `
+                            <${tag} ${attrs} class="spec-card ${isEdit ? 'selectable tap' : ''} ${active ? 'selected' : ''}">
+                                ${active ? '<span class="spec-check">✓</span>' : ''}
+                                <div class="spec-icon">${SVG[spec] || ''}</div>
+                                <div class="spec-name">${escapeHtml(spec)}</div>
+                            </${tag}>
+                        `;
+                    }).join('')}
+                </div>`
+                : `<p style="font-size:0.84rem;color:var(--cacao-500);font-style:italic;">Aucune spécialité cochée pour le moment.</p>`;
+
+            // ÉTAPE 3 : À ÉVITER & ALLERGIES
+            const visibleAvoids = isEdit ? AVOID_OPTIONS : AVOID_OPTIONS.filter(a => avoids.includes(a));
+            const avoidSectionHtml = (isEdit || visibleAvoids.length > 0) ? `
+                <div class="avoid-box">
+                    <h3 class="avoid-title"><span>🚫</span><span>À éviter & Allergies</span></h3>
+                    <div class="avoid-pills">
+                        ${visibleAvoids.map(item => {
+                            const active = avoids.includes(item);
+                            if (!isEdit) {
+                                return `<span class="avoid-pill-read">✕ ${escapeHtml(item)}</span>`;
+                            }
+                            return `
+                                <button type="button" class="avoid-pill tap ${active ? 'selected' : ''}" onclick="toggleItem('${person.id}', 'avoid', '${escapeAttr(item)}')">
+                                    ${active ? '<span>✕</span>' : ''}
+                                    <span>${escapeHtml(item)}</span>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            ` : '';
+
+            // NOTE LIBRE
+            const noteHtml = isEdit
+                ? `
+                    <div class="note-box">
+                        <label for="person-note-input" style="display:block;font-family:var(--font-serif);font-size:1.1rem;font-weight:700;margin-bottom:8px;">
+                            ⭐ Note libre / Coup de cœur
+                        </label>
+                        <textarea
+                            id="person-note-input"
+                            class="note-textarea"
+                            oninput="updateNotes('${person.id}', this.value)"
+                            placeholder="Ex: Adore les Manons blancs, fan des palets or..."
+                        >${escapeHtml(person.notes || '')}</textarea>
+                    </div>
+                    <div style="margin-top:22px;">
+                        <button type="button" class="btn btn-primary btn-full tap" onclick="setEditMode(false)">
+                            <span>🔒 Enregistrer & Verrouiller la fiche</span>
+                        </button>
+                    </div>
+                `
+                : ((person.notes && person.notes.trim()) ? `
+                    <div class="note-read-card">
+                        <div class="note-read-title">⭐ Coup de cœur / Note</div>
+                        <div class="note-read-text">${escapeHtml(person.notes.trim())}</div>
+                    </div>
+                ` : '');
+
+            return `
+                <div class="fade-up">
+                    ${topBar}
+                    ${banner}
+                    <div class="sheet-card">
+                        ${sheetHeader}
+
+                        <!-- ÉTAPE 1 -->
+                        <div>
+                            <span class="step-badge">Étape 1 · La Base</span>
+                            <h3 class="step-title">Les 3 chocolats fondamentaux</h3>
+                            <p class="step-sub">Tout commence par le type de chocolat préféré.</p>
+                            <div class="base-trio-grid">${baseCardsHtml}</div>
+                            ${nuancesHtml}
+                        </div>
+
+                        <!-- CONNECTEUR -->
+                        <div class="flow-connector">Et les spécialités qui en découlent ↓</div>
+
+                        <!-- ÉTAPE 2 -->
+                        <div>
+                            <span class="step-badge">Étape 2 · Les Cœurs</span>
+                            <h3 class="step-title">Spécialités & Garnitures</h3>
+                            <p class="step-sub">Les bonbons et intérieurs qui lui font plaisir.</p>
+                            ${specsHtml}
+                        </div>
+
+                        <!-- ÉTAPE 3 -->
+                        ${avoidSectionHtml}
+
+                        <!-- NOTE -->
+                        ${noteHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        // =====================================================================
+        // 8. VUE BOUTIQUE (100% VERROUILLÉE, PENSÉE POUR LE COMPTOIR)
+        // =====================================================================
+        function renderBoutiqueView() {
+            if (state.people.length === 0) {
+                return `
+                    <div class="empty-card fade-up">
+                        <div style="font-size:2.4rem;margin-bottom:12px;">🛍️</div>
+                        <h2 class="empty-title">Vue Boutique vide</h2>
+                        <p class="empty-desc">Ajoutez d'abord vos proches dans l'onglet « Fiches Famille » pour consulter leur mémo devant la vitrine.</p>
+                        <button type="button" class="btn btn-primary tap" onclick="switchTab('fiches')">Aller aux Fiches Famille</button>
+                    </div>
+                `;
+            }
+
+            const isAll = state.shopFilterIds.length === 0;
+            const filterBar = `
+                <div class="filter-bar">
+                    <button type="button" class="filter-pill tap ${isAll ? 'active-all' : ''}" onclick="clearShopFilters()">
+                        Tous (${state.people.length})
+                    </button>
+                    ${state.people.map(p => {
+                        const active = state.shopFilterIds.includes(p.id);
+                        return `
+                            <button type="button" class="filter-pill tap ${active ? 'active-one' : ''}" onclick="toggleShopFilter('${p.id}')">
+                                ${escapeHtml(p.name)}
+                            </button>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+
+            const visible = isAll ? state.people : state.people.filter(p => state.shopFilterIds.includes(p.id));
+
+            const cards = visible.map(person => {
+                const bases = person.bases || [];
+                const nuances = person.nuances || [];
+                const specs = person.specialties || [];
+                const avoids = person.avoid || [];
+
+                const basesHtml = (bases.length > 0 || nuances.length > 0)
+                    ? `
+                        <div style="margin-bottom:14px;">
+                            <div class="boutique-sub-label">Chocolats de base</div>
+                            <div class="mini-bases-row">
+                                ${bases.map(b => `
+                                    <span class="mini-base-pill" style="background:var(--cacao-800);color:var(--bg-cream);border-color:var(--cacao-800);padding:6px 12px;">
+                                        <span style="width:20px;height:20px;display:inline-flex;">${SVG[b] || ''}</span>
+                                        <span>${escapeHtml(b)}</span>
+                                    </span>
+                                `).join('')}
+                                ${nuances.map(n => `
+                                    <span class="mini-base-pill" style="padding:6px 11px;">
+                                        <span style="width:18px;height:18px;display:inline-flex;">${SVG[n] || ''}</span>
+                                        <span>${escapeHtml(n)}</span>
+                                    </span>
+                                `).join('')}
+                            </div>
+                        </div>
+                    ` : '';
+
+                const specsHtml = specs.length > 0
+                    ? `
+                        <div style="margin-bottom:14px;">
+                            <div class="boutique-sub-label">Spécialités favorites</div>
+                            <div class="boutique-specs-wrap">
+                                ${specs.map(s => `
+                                    <span class="boutique-spec-chip">
+                                        <span style="width:22px;height:22px;display:inline-flex;">${SVG[s] || ''}</span>
+                                        <span>${escapeHtml(s)}</span>
+                                    </span>
+                                `).join('')}
+                            </div>
+                        </div>
+                    ` : '';
+
+                const noteHtml = (person.notes && person.notes.trim())
+                    ? `
+                        <div class="note-read-card" style="margin-top:0;margin-bottom:14px;">
+                            <div class="note-read-title">⭐ Note</div>
+                            <div class="note-read-text">${escapeHtml(person.notes.trim())}</div>
+                        </div>
+                    ` : '';
+
+                const avoidHtml = avoids.length > 0
+                    ? `
+                        <div class="avoid-box" style="margin-top:0;padding:12px 14px;">
+                            <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--bordeaux);margin-bottom:8px;">
+                                🚫 À éviter / Allergies
+                            </div>
+                            <div class="avoid-pills">
+                                ${avoids.map(a => `<span class="avoid-pill-read">✕ ${escapeHtml(a)}</span>`).join('')}
+                            </div>
+                        </div>
+                    ` : '';
+
+                const isEmpty = !basesHtml && !specsHtml && !noteHtml && !avoidHtml;
+
+                return `
+                    <article class="boutique-card">
+                        <div class="boutique-card-head">
+                            <div class="avatar avatar-dark" style="width:36px;height:36px;font-size:1rem;">${escapeHtml(person.name.charAt(0).toUpperCase())}</div>
+                            <h3 class="person-name" style="font-size:1.25rem;">${escapeHtml(person.name)}</h3>
+                        </div>
+                        ${isEmpty ? '<p style="font-size:0.82rem;color:var(--cacao-500);font-style:italic;">Aucune préférence renseignée.</p>' : `${basesHtml}${specsHtml}${noteHtml}${avoidHtml}`}
+                    </article>
+                `;
+            }).join('');
+
+            return `
+                <div class="fade-up">
+                    <div class="boutique-banner">
+                        <div>
+                            <div style="font-family:var(--font-serif);font-weight:700;font-size:1.1rem;">🔒 Vue Boutique</div>
+                            <div style="font-size:0.76rem;color:var(--cacao-500);margin-top:2px;">Lecture seule · filtrez pour votre ballotin</div>
+                        </div>
+                        <button type="button" class="btn btn-primary tap" onclick="copyBoutiqueSummary()">
+                            <span>📋 Copier le résumé (Notes)</span>
+                        </button>
+                    </div>
+                    ${filterBar}
+                    ${cards}
+                </div>
+            `;
+        }
+
+        function toggleShopFilter(id) {
+            const idx = state.shopFilterIds.indexOf(id);
+            if (idx > -1) state.shopFilterIds.splice(idx, 1);
+            else state.shopFilterIds.push(id);
+            render();
+        }
+
+        function clearShopFilters() {
+            state.shopFilterIds = [];
+            render();
+        }
+
+        // =====================================================================
+        // 9. INTERACTIONS SUR LES FICHES
+        // =====================================================================
+        function openPerson(id, editMode) {
+            state.selectedPersonId = id;
+            state.isEditing = !!editMode;
+            state.tab = 'fiches';
+            render();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function closePerson() {
+            state.selectedPersonId = null;
+            state.isEditing = false;
+            render();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function setEditMode(isEdit) {
+            state.isEditing = isEdit;
+            render();
+            if (!isEdit) showToast('Fiche enregistrée et verrouillée', '🔒');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleItem(personId, field, value) {
+            if (!state.isEditing) return; // Anti-clic accidentel
+            const person = state.people.find(p => p.id === personId);
+            if (!person) return;
+            if (!Array.isArray(person[field])) person[field] = [];
+            const idx = person[field].indexOf(value);
+            if (idx > -1) person[field].splice(idx, 1);
+            else person[field].push(value);
+            saveState();
+            render();
+        }
+
+        function updateNotes(personId, val) {
+            const person = state.people.find(p => p.id === personId);
+            if (!person) return;
+            person.notes = val;
+            saveState();
+        }
+
+        // =====================================================================
+        // 10. MODALES : AJOUTER / RENOMMER / CONFIRMER
+        // =====================================================================
+        function openPersonModal(personId = null) {
+            state.renamingId = personId;
+            const input = document.getElementById('person-name-input');
+            const title = document.getElementById('person-modal-title');
+            const submit = document.getElementById('person-modal-submit');
+            const sugg = document.getElementById('modal-suggestions');
+
+            if (personId) {
+                const p = state.people.find(x => x.id === personId);
+                title.textContent = 'Renommer la fiche';
+                submit.textContent = 'Enregistrer';
+                sugg.classList.add('hidden');
+                input.value = p ? p.name : '';
+            } else {
+                title.textContent = 'Ajouter un proche';
+                submit.textContent = 'Créer la fiche';
+                sugg.classList.remove('hidden');
+                input.value = '';
+            }
+            document.getElementById('person-modal').classList.remove('hidden');
+            setTimeout(() => input.focus(), 60);
+        }
+
+        function openPersonModalWithPrefill(name) {
+            openPersonModal(null);
+            const input = document.getElementById('person-name-input');
+            input.value = name;
+            setTimeout(() => input.focus(), 60);
+        }
+
+        function closePersonModal() {
+            document.getElementById('person-modal').classList.add('hidden');
+            state.renamingId = null;
+        }
+
+        function fillName(name) {
+            const input = document.getElementById('person-name-input');
+            input.value = name;
+            input.focus();
+        }
+
+        function handleSavePerson(e) {
+            e.preventDefault();
+            const name = document.getElementById('person-name-input').value.trim();
+            if (!name) return;
+
+            if (state.renamingId) {
+                const p = state.people.find(x => x.id === state.renamingId);
+                if (p) {
+                    p.name = name;
+                    saveState();
+                    showToast(`Renommé en « ${name} »`, '✓');
+                }
+                closePersonModal();
+                render();
+            } else {
+                const newP = {
+                    id: 'p-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                    name,
+                    bases: [],
+                    nuances: [],
+                    specialties: [],
+                    avoid: [],
+                    notes: ''
+                };
+                state.people.push(newP);
+                saveState();
+                closePersonModal();
+                openPerson(newP.id, true); // S'ouvre directement en mode Édition
+                showToast(`Fiche de ${name} créée`, '🍫');
+            }
+        }
+
+        function openConfirm({ title, msg, btnLabel, action }) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-msg').innerHTML = msg;
+            document.getElementById('confirm-btn').textContent = btnLabel || 'Confirmer';
+            state.pendingConfirm = action;
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+            state.pendingConfirm = null;
+        }
+
+        function runConfirmAction() {
+            const fn = state.pendingConfirm;
+            closeConfirmModal();
+            if (typeof fn === 'function') fn();
+        }
+
+        function requestDeletePerson(id) {
+            const p = state.people.find(x => x.id === id);
+            if (!p) return;
+            openConfirm({
+                title: 'Supprimer cette fiche ?',
+                msg: `Toutes les préférences de <strong>${escapeHtml(p.name)}</strong> seront définitivement effacées.`,
+                btnLabel: 'Supprimer',
+                action: () => {
+                    state.people = state.people.filter(x => x.id !== id);
+                    state.shopFilterIds = state.shopFilterIds.filter(x => x !== id);
+                    if (state.selectedPersonId === id) {
+                        state.selectedPersonId = null;
+                        state.isEditing = false;
+                    }
+                    saveState();
+                    render();
+                    showToast(`Fiche de ${p.name} supprimée`, '🗑️');
+                }
+            });
+        }
+
+        function requestResetAll() {
+            closeBackupModal();
+            openConfirm({
+                title: 'Tout réinitialiser ?',
+                msg: 'Toutes les fiches enregistrées sur cet appareil seront effacées.',
+                btnLabel: 'Tout effacer',
+                action: () => {
+                    state.people = [];
+                    state.selectedPersonId = null;
+                    state.isEditing = false;
+                    state.shopFilterIds = [];
+                    saveState();
+                    render();
+                    showToast('Carnet réinitialisé', '🗑️');
+                }
+            });
+        }
+
+        // =====================================================================
+        // 11. SAUVEGARDE & RESTAURATION JSON
+        // =====================================================================
+        function openBackupModal() {
+            document.getElementById('json-paste-input').value = '';
+            document.getElementById('json-file-input').value = '';
+            document.getElementById('backup-modal').classList.remove('hidden');
+        }
+
+        function closeBackupModal() {
+            document.getElementById('backup-modal').classList.add('hidden');
+        }
+
+        function getJsonPayload() {
+            return JSON.stringify({
+                app: 'memo-chocolats-famille',
+                version: 4,
+                exportedAt: new Date().toISOString(),
+                people: state.people
+            }, null, 2);
+        }
+
+        function downloadJson() {
+            try {
+                const blob = new Blob([getJsonPayload()], { type: 'application/json;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `memo-chocolats-${new Date().toISOString().slice(0, 10)}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('Sauvegarde téléchargée', '💾');
+            } catch (e) {
+                showToast('Erreur de téléchargement', '⚠️');
+            }
+        }
+
+        function copyJson() {
+            copyToClipboard(getJsonPayload(), 'Code JSON copié !');
+        }
+
+        function restoreFromJson(raw) {
+            try {
+                const parsed = JSON.parse(raw);
+                const list = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.people) ? parsed.people : null);
+                if (!list) {
+                    showToast('Format JSON invalide', '⚠️');
+                    return;
+                }
+                const clean = list
+                    .filter(p => p && typeof p.name === 'string' && p.name.trim())
+                    .map((p, i) => ({
+                        id: typeof p.id === 'string' ? p.id : `p-imp-${Date.now()}-${i}`,
+                        name: p.name.trim().slice(0, 32),
+                        bases: Array.isArray(p.bases) ? p.bases : [],
+                        nuances: Array.isArray(p.nuances) ? p.nuances : [],
+                        specialties: Array.isArray(p.specialties) ? p.specialties : [],
+                        avoid: Array.isArray(p.avoid) ? p.avoid : [],
+                        notes: typeof p.notes === 'string' ? p.notes : ''
+                    }));
+                state.people = clean;
+                state.selectedPersonId = null;
+                state.isEditing = false;
+                state.shopFilterIds = [];
+                saveState();
+                closeBackupModal();
+                render();
+                showToast(`${clean.length} fiche${clean.length > 1 ? 's' : ''} restaurée${clean.length > 1 ? 's' : ''} !`, '✓');
+            } catch (e) {
+                showToast('Code JSON illisible', '⚠️');
+            }
+        }
+
+        function importJsonFile(e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => restoreFromJson(String(ev.target.result || ''));
+            reader.onerror = () => showToast('Impossible de lire ce fichier', '⚠️');
+            reader.readAsText(file);
+        }
+
+        function importJsonPaste() {
+            const raw = document.getElementById('json-paste-input').value.trim();
+            if (!raw) {
+                showToast('Collez votre code JSON d\'abord', '⚠️');
+                return;
+            }
+            restoreFromJson(raw);
+        }
+
+        // =====================================================================
+        // 12. EXPORT TEXTE PROPRE POUR NOTES
+        // =====================================================================
+        function formatPersonForNotes(p) {
+            const lines = [`🍫 ${p.name.toUpperCase()}`];
+            const allBases = [...(p.bases || []), ...(p.nuances || [])];
+            if (allBases.length) lines.push(`• Chocolats : ${allBases.join(', ')}`);
+            if ((p.specialties || []).length) lines.push(`• Spécialités : ${p.specialties.join(', ')}`);
+            if ((p.avoid || []).length) lines.push(`• 🚫 À éviter : ${p.avoid.join(', ')}`);
+            if (p.notes && p.notes.trim()) lines.push(`• ⭐ Note : ${p.notes.trim()}`);
+            return lines.join('\n');
+        }
+
+        function copyOnePerson(id) {
+            const p = state.people.find(x => x.id === id);
+            if (!p) return;
+            copyToClipboard(formatPersonForNotes(p), `Fiche de ${p.name} copiée !`);
+        }
+
+        function copyBoutiqueSummary() {
+            const isAll = state.shopFilterIds.length === 0;
+            const list = isAll ? state.people : state.people.filter(p => state.shopFilterIds.includes(p.id));
+            if (!list.length) return;
+            const txt = '=== MÉMO CHOCOLATS FAMILLE ===\n\n' + list.map(formatPersonForNotes).join('\n\n────────────────\n\n');
+            copyToClipboard(txt, isAll ? 'Résumé copié pour Notes !' : 'Sélection copiée pour Notes !');
+        }
+
+        function copyToClipboard(text, msg) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast(msg, '📋');
+            } catch (e) {
+                showToast('Copie automatique impossible', '⚠️');
+            }
+            document.body.removeChild(ta);
+        }
+
+        // =====================================================================
+        // 13. UTILITAIRES
+        // =====================================================================
+        function shortBaseName(b) {
+            if (b === 'Chocolat Noir') return 'Noir';
+            if (b === 'Chocolat au Lait') return 'Au Lait';
+            if (b === 'Chocolat Blanc') return 'Blanc';
+            return b;
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function escapeAttr(str) {
+            return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        }
+
+        let toastTimeout;
+        function showToast(text, icon = '✓') {
+            const el = document.getElementById('toast');
+            document.getElementById('toast-icon').textContent = icon;
+            document.getElementById('toast-text').textContent = text;
+            el.classList.add('show');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => el.classList.remove('show'), 2400);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            render();
+        });
+    </script>
+</body>
+</html>
+```
